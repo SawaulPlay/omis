@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система анализа рекламных кампаний</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #999;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            background: white;
+            padding: 0 30px;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .tab-button {
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            color: #999;
+        }
+
+        .card .value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .card .percent {
+            font-size: 14px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .table th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #f5222d;
+        }
+
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #667eea;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .recommendation-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recommendation-item .name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .recommendation-item .amount {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .recommendation-item .percent {
+            background: #667eea;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Система анализа рекламных кампаний</h1>
+            <p>Полное управление кампаниями, анализ и рекомендации прямо в браузере</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('dashboard')">📈 Дашборд</button>
+            <button class="tab-button" onclick="switchTab('campaigns')">🎯 Кампании</button>
+            <button class="tab-button" onclick="switchTab('create')">➕ Создать</button>
+            <button class="tab-button" onclick="switchTab('analytics')">🔍 Анализ</button>
+            <button class="tab-button" onclick="switchTab('recommendations')">💡 Рекомендации</button>
+        </div>
+
+        <div class="content">
+            <!-- ДАШБОРД -->
+            <div id="dashboard" class="tab-content active">
+                <h2>📈 Дашборд</h2>
+                <p style="color: #999; margin-bottom: 20px;">Основные показатели вашей рекламной деятельности</p>
+                
+                <div class="grid">
+                    <div class="card">
+                        <h3>Расходы</h3>
+                        <div class="value" id="total-spend">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>Доход</h3>
+                        <div class="value" id="total-revenue">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>ROI</h3>
+                        <div class="value" id="total-roi">-</div>
+                        <div class="percent">Return on Investment</div>
+                    </div>
+                    <div class="card">
+                        <h3>Кампании</h3>
+                        <div class="value" id="campaigns-count">-</div>
+                        <div class="percent" id="active-campaigns">-</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 40px; margin-bottom: 20px;">📊 ROI по каналам</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Канал</th>
+                            <th>ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="channels-tbody">
+                        <tr><td colspan="2" style="text-align: center;">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+
+                <button class="button" style="margin-top: 20px;" onclick="loadDashboard()">🔄 Обновить</button>
+            </div>
+
+            <!-- КАМПАНИИ -->
+            <div id="campaigns" class="tab-content">
+                <h2>🎯 Все кампании</h2>
+                <p style="color: #999; margin-bottom: 20px;">Полный список вашей рекламной деятельности</p>
+                
+                <div id="campaigns-alert"></div>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Канал</th>
+                            <th>Бюджет</th>
+                            <th>Статус</th>
+                            <th>Impressions</th>
+                            <th>Clicks</th>
+                            <th>Conversions</th>
+                            <th>ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="campaigns-tbody">
+                        <tr><td colspan="8" style="text-align: center;">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+
+                <button class="button" style="margin-top: 20px;" onclick="loadCampaigns()">🔄 Обновить</button>
+            </div>
+
+            <!-- СОЗДАТЬ КАМПАНИЮ -->
+            <div id="create" class="tab-content">
+                <h2>➕ Создать новую кампанию</h2>
+                <p style="color: #999; margin-bottom: 20px;">Добавьте новую рекламную кампанию в систему</p>
+                
+                <div id="create-alert"></div>
+
+                <form onsubmit="createCampaign(event)" style="max-width: 500px;">
+                    <div class="form-group">
+                        <label>Название кампании</label>
+                        <input type="text" id="campaign-name" placeholder="например: Q1 2025 Campaign" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Рекламный канал</label>
+                        <select id="campaign-channel" required>
+                            <option value="">Выберите канал...</option>
+                            <option value="google_ads">Google Ads</option>
+                            <option value="facebook">Facebook</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="yandex">Yandex</option>
+                            <option value="vk">VK</option>
+                            <option value="tiktok">TikTok</option>
+                            <option value="linkedin">LinkedIn</option>
+                            <option value="email">Email</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Бюджет ($)</label>
+                        <input type="number" id="campaign-budget" placeholder="5000" min="100" required>
+                    </div>
+
+                    <button type="submit" class="button">✅ Создать кампанию</button>
+                </form>
+            </div>
+
+            <!-- АНАЛИЗ -->
+            <div id="analytics" class="tab-content">
+                <h2>🔍 Анализ метрик</h2>
+                <p style="color: #999; margin-bottom: 20px;">Детальный анализ производительности кампаний</p>
+                
+                <div id="analytics-alert"></div>
+
+                <div class="form-group" style="max-width: 300px; margin-bottom: 20px;">
+                    <label>Выберите кампанию</label>
+                    <select id="analytics-campaign" onchange="loadAnalytics()" required>
+                        <option value="">Загрузка...</option>
+                    </select>
+                </div>
+
+                <div class="grid">
+                    <div class="card">
+                        <h3>Impressions</h3>
+                        <div class="value" id="analytics-impressions">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>Clicks</h3>
+                        <div class="value" id="analytics-clicks">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>Conversions</h3>
+                        <div class="value" id="analytics-conversions">-</div>
+                    </div>
+                    <div class="card">
+                        <h3>CTR</h3>
+                        <div class="value" id="analytics-ctr">-</div>
+                        <div class="percent">Click-through Rate</div>
+                    </div>
+                    <div class="card">
+                        <h3>CPC</h3>
+                        <div class="value" id="analytics-cpc">-</div>
+                        <div class="percent">Cost per Click</div>
+                    </div>
+                    <div class="card">
+                        <h3>CPA</h3>
+                        <div class="value" id="analytics-cpa">-</div>
+                        <div class="percent">Cost per Acquisition</div>
+                    </div>
+                    <div class="card">
+                        <h3>CR</h3>
+                        <div class="value" id="analytics-cr">-</div>
+                        <div class="percent">Conversion Rate</div>
+                    </div>
+                    <div class="card">
+                        <h3>ROI</h3>
+                        <div class="value" id="analytics-roi">-</div>
+                        <div class="percent">Return on Investment</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- РЕКОМЕНДАЦИИ -->
+            <div id="recommendations" class="tab-content">
+                <h2>💡 Рекомендации</h2>
+                <p style="color: #999; margin-bottom: 20px;">Интеллектуальные рекомендации по оптимизации</p>
+
+                <h3 style="margin-bottom: 20px;">⭐ Топ каналы по эффективности</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Ранг</th>
+                            <th>Канал</th>
+                            <th>ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-channels-tbody">
+                        <tr><td colspan="3" style="text-align: center;">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+
+                <h3 style="margin-top: 40px; margin-bottom: 20px;">💰 Рекомендуемое распределение бюджета</h3>
+                
+                <div class="form-group" style="max-width: 300px; margin-bottom: 20px;">
+                    <label>Общий бюджет ($)</label>
+                    <input type="number" id="total-budget-input" value="10000" min="100">
+                </div>
+
+                <button class="button" onclick="loadBudgetRecommendations()">📊 Получить рекомендации</button>
+
+                <div id="budget-recommendations" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Переключение вкладок
+        function switchTab(tabName) {
+            // Скрыть все
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(el => {
+                el.classList.remove('active');
+            });
+
+            // Показать выбранную
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // Загрузить данные
+            if (tabName === 'dashboard') loadDashboard();
+            if (tabName === 'campaigns') loadCampaigns();
+            if (tabName === 'analytics') {
+                loadCampaignsList();
+                loadAnalytics();
+            }
+            if (tabName === 'recommendations') {
+                loadTopChannels();
+                loadBudgetRecommendations();
+            }
+        }
+
+        // ДАШБОРД
+        async function loadDashboard() {
+            try {
+                const kpiRes = await fetch(`${API_URL}/dashboard/kpi`);
+                const kpiData = await kpiRes.json();
+                const kpi = kpiData.data;
+
+                document.getElementById('total-spend').textContent = `$${kpi.total_spend.toLocaleString()}`;
+                document.getElementById('total-revenue').textContent = `$${kpi.total_revenue.toLocaleString()}`;
+                document.getElementById('total-roi').textContent = `${kpi.roi.toFixed(2)}%`;
+                document.getElementById('campaigns-count').textContent = kpi.total_campaigns;
+                document.getElementById('active-campaigns').textContent = `${kpi.active_campaigns} активных`;
+
+                // Загрузить ROI по каналам
+                const channelsRes = await fetch(`${API_URL}/dashboard/channel-roi`);
+                const channelsData = await channelsRes.json();
+
+                let html = '';
+                channelsData.data.forEach(ch => {
+                    html += `
+                        <tr>
+                            <td>${ch.channel}</td>
+                            <td><strong>${ch.roi.toFixed(2)}%</strong></td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('channels-tbody').innerHTML = html;
+            } catch (error) {
+                console.error('Ошибка при загрузке дашборда:', error);
+            }
+        }
+
+        // КАМПАНИИ
+        async function loadCampaigns() {
+            try {
+                const res = await fetch(`${API_URL}/campaigns`);
+                const data = await res.json();
+
+                let html = '';
+                data.data.forEach(camp => {
+                    const m = camp.metrics;
+                    const statusClass = camp.status === 'ACTIVE' ? 'active' : 'draft';
+                    html += `
+                        <tr>
+                            <td><strong>${camp.name}</strong></td>
+                            <td>${camp.channel}</td>
+                            <td>$${camp.budget.toLocaleString()}</td>
+                            <td><span class="status ${statusClass.toLowerCase()}">${camp.status}</span></td>
+                            <td>${m.impressions.toLocaleString()}</td>
+                            <td>${m.clicks.toLocaleString()}</td>
+                            <td>${m.conversions}</td>
+                            <td><strong>${m.roi.toFixed(2)}%</strong></td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('campaigns-tbody').innerHTML = html;
+            } catch (error) {
+                showAlert('campaigns-alert', 'Ошибка при загрузке кампаний', 'error');
+            }
+        }
+
+        // СОЗДАТЬ КАМПАНИЮ
+        async function createCampaign(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('campaign-name').value;
+            const channel = document.getElementById('campaign-channel').value;
+            const budget = parseFloat(document.getElementById('campaign-budget').value);
+
+            try {
+                const res = await fetch(`${API_URL}/campaigns`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, channel, budget })
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    showAlert('create-alert', `✅ ${data.message}`, 'success');
+                    document.getElementById('campaign-name').value = '';
+                    document.getElementById('campaign-channel').value = '';
+                    document.getElementById('campaign-budget').value = '';
+                    
+                    // Обновить кампании
+                    loadCampaigns();
+                } else {
+                    showAlert('create-alert', 'Ошибка при создании кампании', 'error');
+                }
+            } catch (error) {
+                showAlert('create-alert', 'Ошибка при создании кампании', 'error');
+            }
+        }
+
+        // АНАЛИЗ
+        async function loadCampaignsList() {
+            try {
+                const res = await fetch(`${API_URL}/campaigns`);
+                const data = await res.json();
+
+                let html = '<option value="">Выберите кампанию...</option>';
+                data.data.forEach(camp => {
+                    html += `<option value="${camp.id}">${camp.name}</option>`;
+                });
+                document.getElementById('analytics-campaign').innerHTML = html;
+            } catch (error) {
+                console.error('Ошибка при загрузке списка кампаний:', error);
+            }
+        }
+
+        async function loadAnalytics() {
+            const campaignId = document.getElementById('analytics-campaign').value;
+            if (!campaignId) return;
+
+            try {
+                const res = await fetch(`${API_URL}/metrics/${campaignId}`);
+                const data = await res.json();
+                const m = data.data.metrics;
+
+                document.getElementById('analytics-impressions').textContent = m.impressions.toLocaleString();
+                document.getElementById('analytics-clicks').textContent = m.clicks.toLocaleString();
+                document.getElementById('analytics-conversions').textContent = m.conversions;
+                document.getElementById('analytics-ctr').textContent = `${m.ctr.toFixed(2)}%`;
+                document.getElementById('analytics-cpc').textContent = `$${m.cpc.toFixed(2)}`;
+                document.getElementById('analytics-cpa').textContent = `$${m.cpa.toFixed(2)}`;
+                document.getElementById('analytics-cr').textContent = `${m.cr.toFixed(2)}%`;
+                document.getElementById('analytics-roi').textContent = `${m.roi.toFixed(2)}%`;
+            } catch (error) {
+                showAlert('analytics-alert', 'Ошибка при загрузке анализа', 'error');
+            }
+        }
+
+        // РЕКОМЕНДАЦИИ
+        async function loadTopChannels() {
+            try {
+                const res = await fetch(`${API_URL}/recommendations/channels`);
+                const data = await res.json();
+
+                let html = '';
+                data.data.forEach(ch => {
+                    html += `
+                        <tr>
+                            <td>${ch.rank}</td>
+                            <td>${ch.channel}</td>
+                            <td><strong>${ch.roi.toFixed(2)}%</strong></td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('top-channels-tbody').innerHTML = html;
+            } catch (error) {
+                console.error('Ошибка при загрузке топ каналов:', error);
+            }
+        }
+
+        async function loadBudgetRecommendations() {
+            const totalBudget = parseFloat(document.getElementById('total-budget-input').value);
+
+            try {
+                const res = await fetch(`${API_URL}/recommendations/budget`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ total_budget: totalBudget })
+                });
+                const data = await res.json();
+
+                let html = '';
+                data.data.forEach(item => {
+                    html += `
+                        <div class="recommendation-item">
+                            <div>
+                                <div class="name">${item.campaign_name}</div>
+                                <div style="font-size: 12px; color: #999;">ROI: ${item.roi.toFixed(2)}%</div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div class="amount">$${item.recommended_budget.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                                <div class="percent">${item.percentage.toFixed(1)}%</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('budget-recommendations').innerHTML = html;
+            } catch (error) {
+                console.error('Ошибка при загрузке рекомендаций:', error);
+            }
+        }
+
+        // Вспомогательная функция показа уведомлений
+        function showAlert(elementId, message, type) {
+            const alertEl = document.getElementById(elementId);
+            alertEl.innerHTML = `<div class="alert ${type}">${message}</div>`;
+            setTimeout(() => {
+                alertEl.innerHTML = '';
+            }, 5000);
+        }
+
+        // Загрузить дашборд при открытии
+        loadDashboard();
+    </script>
+</body>
+</html>
